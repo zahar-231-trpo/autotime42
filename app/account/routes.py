@@ -1,5 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
@@ -7,6 +9,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
+from werkzeug.utils import secure_filename
 
 from app import db
 from app.account import bp
@@ -75,14 +78,34 @@ def dashboard():
 def profile():
     form = ProfileForm(obj=current_user)
     if form.validate_on_submit():
+        avatar_file = form.avatar.data
+        new_avatar = None
+        old_avatar = current_user.avatar_filename
+        if avatar_file and avatar_file.filename:
+            extension = Path(secure_filename(avatar_file.filename)).suffix.lower()
+            allowed_types = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+            if extension not in allowed_types or avatar_file.mimetype not in allowed_types.values():
+                form.avatar.errors.append("Загрузите изображение JPG, PNG или WebP.")
+                return render_template("account/profile.html", form=form)
+
+            avatar_dir = Path(current_app.static_folder) / "uploads" / "avatars"
+            avatar_dir.mkdir(parents=True, exist_ok=True)
+            new_avatar = f"{uuid4().hex}{extension}"
+            avatar_file.save(avatar_dir / new_avatar)
+            current_user.avatar_filename = new_avatar
         current_user.full_name = form.full_name.data.strip()
         current_user.phone = form.phone.data.strip() or None
         try:
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
+            if new_avatar:
+                (Path(current_app.static_folder) / "uploads" / "avatars" / new_avatar).unlink(missing_ok=True)
             flash("Этот номер телефона уже используется.", "error")
         else:
+            if new_avatar and old_avatar:
+                old_path = Path(current_app.static_folder) / "uploads" / "avatars" / Path(old_avatar).name
+                old_path.unlink(missing_ok=True)
             flash("Профиль обновлён.", "success")
             return redirect(url_for("account.dashboard"))
     return render_template("account/profile.html", form=form)

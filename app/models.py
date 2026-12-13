@@ -30,6 +30,7 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(80), nullable=False, unique=True)
     email = db.Column(db.String(254), nullable=False, unique=True, index=True)
     phone = db.Column(db.String(32), unique=True)
+    avatar_filename = db.Column(db.String(255))
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default=UserRole.CLIENT.value)
     is_active = db.Column(db.Boolean, nullable=False, default=True)

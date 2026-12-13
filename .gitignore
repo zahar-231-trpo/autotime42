@@ -16,6 +16,7 @@ env/
 instance/
 *.sqlite3
 *.db
+app/static/uploads/avatars/*
 
 .vscode/
 .idea/

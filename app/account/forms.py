@@ -1,11 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, StringField, SubmitField, TextAreaField
+from wtforms import FileField, IntegerField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, NumberRange, Optional
 
 
 class ProfileForm(FlaskForm):
     full_name = StringField("Фамилия и имя", validators=[DataRequired(), Length(max=150)])
     phone = StringField("Телефон", validators=[Optional(), Length(max=32)])
+    avatar = FileField("Фото профиля")
     submit = SubmitField("Сохранить профиль")
 
 

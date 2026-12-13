@@ -2,7 +2,11 @@
 {% block title %}Профиль — АвтоТайм42{% endblock %}
 {% block content %}
 <section class="page-hero"><div class="container"><p class="eyebrow">Личный кабинет</p><h1>Профиль</h1><p>Обновите контактные данные.</p></div></section>
-<section class="section"><div class="container"><form method="post" class="auth-card form-stack">{{ form.hidden_tag() }}
+<section class="section"><div class="container"><form method="post" enctype="multipart/form-data" class="auth-card form-stack">{{ form.hidden_tag() }}
+  <div class="profile-avatar-editor">
+    {% if current_user.avatar_filename %}<img class="client-avatar client-avatar-large" src="{{ url_for('static', filename='uploads/avatars/' ~ current_user.avatar_filename) }}" alt="Аватар {{ current_user.full_name }}">{% else %}<div class="client-avatar client-avatar-large client-avatar-placeholder" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</div>{% endif %}
+    <div><label for="avatar">{{ form.avatar.label.text }}</label>{{ form.avatar(id="avatar", accept="image/jpeg,image/png,image/webp") }}<small>Выберите фото в формате JPG, PNG или WebP, размером до 5 МБ.</small>{% for error in form.avatar.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+  </div>
   <label>{{ form.full_name.label }}{{ form.full_name() }}{% for error in form.full_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
   <label><span>Электронная почта</span><input value="{{ current_user.email }}" disabled></label>
   <label>{{ form.phone.label }}{{ form.phone(autocomplete="tel") }}{% for error in form.phone.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
