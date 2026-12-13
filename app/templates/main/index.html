@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}АвтоТайм42 — найдите автосервис и запишитесь онлайн{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-content">
+    <p class="eyebrow">Автосервисы рядом</p>
+    <h1>Ваш автомобиль<br><span>в надёжных руках</span></h1>
+    <p class="hero-copy">Сравните услуги и цены, выберите удобное время и запишитесь без звонков.</p>
+    <form class="search-panel" action="#catalog" method="get">
+      <label class="search-field"><span>Где ищем?</span><input name="city" placeholder="Город или адрес" autocomplete="address-level2"></label>
+      <label class="search-field"><span>Какая услуга?</span><select name="service"><option value="">Все услуги</option><option>Замена масла</option><option>Диагностика</option><option>Шиномонтаж</option></select></label>
+      <button class="button" type="submit">Найти автосервис</button>
+    </form>
+    <div class="hero-note"><span class="status-dot"></span>Запись онлайн — быстро и удобно</div>
+  </div>
+</section>
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-heading"><div><p class="eyebrow">Подбор по задаче</p><h2>Популярные услуги</h2></div><a class="text-link" href="#catalog">Все услуги <span aria-hidden="true">→</span></a></div>
+    <div class="service-grid">
+      <article class="service-card"><span class="service-icon">01</span><h3>Замена масла</h3><p>Масло, фильтры и базовое ТО</p><span class="service-arrow">↗</span></article>
+      <article class="service-card"><span class="service-icon">02</span><h3>Диагностика</h3><p>Проверка систем автомобиля</p><span class="service-arrow">↗</span></article>
+      <article class="service-card"><span class="service-icon">03</span><h3>Шиномонтаж</h3><p>Сезонная смена и балансировка</p><span class="service-arrow">↗</span></article>
+      <article class="service-card"><span class="service-icon">04</span><h3>Ремонт ходовой</h3><p>Подвеска, тормоза и рулевое</p><span class="service-arrow">↗</span></article>
+    </div>
+  </div>
+</section>
+<section class="section section-muted" id="catalog">
+  <div class="container">
+    <div class="section-heading"><div><p class="eyebrow">Выбирайте уверенно</p><h2>Автосервисы рядом</h2></div><span class="muted-copy">Каталог подключим на следующем этапе</span></div>
+    <div class="empty-state"><div class="empty-symbol">⌖</div><div><h3>Каталог скоро появится</h3><p>Подготавливаем список СТО и поиск на карте.</p></div></div>
+    <div class="map-placeholder" role="img" aria-label="Место для карты автосервисов"><span class="map-pin">⌖</span><span>Карта автосервисов</span><small>Подключение Яндекс Карт на этапе каталога</small></div>
+  </div>
+</section>
+<section class="cta-band"><div class="container cta-inner"><div><p class="eyebrow">АвтоТайм42</p><h2>Обслуживание без лишних звонков</h2></div><a class="button button-dark" href="#catalog">Выбрать сервис <span aria-hidden="true">→</span></a></div></section>
+{% endblock %}

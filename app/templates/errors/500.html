@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}500 — Ошибка сервера{% endblock %}{% block content %}<section class="error-page"><span>500</span><h1>Что-то пошло не так</h1><p>Сервер не смог обработать запрос. Попробуйте позже.</p><a class="button" href="{{ url_for('main.index') }}">На главную</a></section>{% endblock %}
