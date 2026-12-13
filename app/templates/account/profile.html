@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Профиль — АвтоТайм42{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">Личный кабинет</p><h1>Профиль</h1><p>Обновите контактные данные.</p></div></section>
+<section class="section"><div class="container"><form method="post" class="auth-card form-stack">{{ form.hidden_tag() }}
+  <label>{{ form.full_name.label }}{{ form.full_name() }}{% for error in form.full_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+  <label><span>Электронная почта</span><input value="{{ current_user.email }}" disabled></label>
+  <label>{{ form.phone.label }}{{ form.phone(autocomplete="tel") }}{% for error in form.phone.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+  <button class="button" type="submit">Сохранить профиль</button><a class="text-link" href="{{ url_for('account.dashboard') }}">Назад в кабинет</a>
+</form></div></section>
+{% endblock %}

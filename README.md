@@ -58,3 +58,13 @@
 - Формат коммитов: Conventional Commits (`feat:`, `fix:`, `docs:`, `style:`, `test:`).
 - Перед первым push задайте личные `user.name` и `user.email`. Используйте email, подтверждённый в вашем GitHub аккаунте, либо точный GitHub noreply email из Settings → Emails.
 
+## Аккаунты и роли
+
+Публичная регистрация создаёт аккаунт клиента. Роль менеджера или администратора назначает владелец проекта из терминала. Для менеджера нужно указать ID его автосервиса.
+
+```powershell
+flask --app run.py set-user-role <username> manager --service-id <id>
+flask --app run.py set-user-role <username> admin
+```
+
+Администратор имеет доступ к кабинету менеджера для всех СТО.

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Уведомления — АвтоТайм42{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">Личный кабинет</p><h1>Уведомления</h1><p>Изменения статусов и информация о записях.</p></div></section>
+<section class="section"><div class="container notification-list">
+  {% for item in notifications %}<article class="notification-card {% if not item.is_read %}is-unread{% endif %}"><div><p class="eyebrow">{{ item.created_at.strftime('%d.%m.%Y, %H:%M') }}</p><h2>{{ item.title }}</h2><p>{{ item.body }}</p></div>{% if not item.is_read %}<form method="post" action="{{ url_for('account.mark_notification_read', notification_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-outline button-small" type="submit">Отметить прочитанным</button></form>{% else %}<span class="read-label">Прочитано</span>{% endif %}</article>
+  {% else %}<div class="empty-state"><div class="empty-symbol">✓</div><div><h3>Уведомлений пока нет</h3><p>Здесь появятся обновления по вашим записям.</p></div></div>{% endfor %}
+</div></section>
+{% endblock %}

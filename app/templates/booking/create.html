@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Запись — {{ auto_service.name }}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">Онлайн-запись</p><h1>{{ auto_service.name }}</h1><p>{{ auto_service.city }}, {{ auto_service.address }}</p></div></section>
+<section class="section"><div class="container booking-layout"><div class="booking-summary"><p class="eyebrow">Выбранная услуга</p><h2>{{ offer.service.name }}</h2><p>{{ offer.service.description or "Обслуживание автомобиля" }}</p><div class="booking-price">{{ "%.0f"|format(offer.price) }} ₽ <span>· {{ offer.duration_minutes }} минут</span></div>{% if auto_service.phone %}<p>Телефон СТО: <a href="tel:{{ auto_service.phone }}">{{ auto_service.phone }}</a></p>{% endif %}</div>
+  <div class="auth-card booking-form-card" data-slots-url="{{ slots_url }}"><h2>Выберите дату и время</h2><p class="auth-intro">Свободные интервалы обновляются по графику СТО и занятым записям.</p>
+    <form method="post" class="form-stack">{{ form.hidden_tag() }}
+      <label>{{ form.visit_date.label }}{{ form.visit_date(type="date", min=today) }}{% for error in form.visit_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+      <label>{{ form.visit_time.label }}{{ form.visit_time() }}{% for error in form.visit_time.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+      <label>{{ form.client_comment.label }}{{ form.client_comment(placeholder="Например, опишите проблему с автомобилем") }}{% for error in form.client_comment.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+      <button class="button" type="submit">Отправить заявку</button>
+    </form>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/booking.js') }}" defer></script>{% endblock %}

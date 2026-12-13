@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — АвтоТайм42{% endblock %}
+{% block content %}
+<section class="auth-section"><div class="auth-card"><p class="eyebrow">Создайте аккаунт</p><h1>Регистрация</h1><p class="auth-intro">Новый аккаунт получает роль клиента. Роли менеджера и администратора назначаются отдельно.</p>
+  <form method="post" class="form-stack">{{ form.hidden_tag() }}
+    {% for field in [form.full_name, form.username, form.email, form.phone, form.password, form.confirm_password] %}
+    <label>{{ field.label }}{{ field(autocomplete="new-password" if field.name in ["password", "confirm_password"] else "off") }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+    {% endfor %}
+    <button class="button" type="submit">Создать аккаунт</button>
+  </form>
+  <p class="auth-switch">Уже зарегистрированы? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+</div></section>
+{% endblock %}

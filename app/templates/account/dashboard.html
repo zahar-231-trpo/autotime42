@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — АвтоТайм42{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">Личный кабинет клиента</p><h1>Здравствуйте, {{ current_user.full_name }}</h1><p>Здесь собраны ваши записи, статусы и отзывы.</p></div></section>
+<section class="section"><div class="container account-layout"><div class="account-main">
+  <div class="account-section-heading"><h2>Мои записи</h2><a class="text-link" href="{{ url_for('account.profile') }}">Изменить профиль</a></div>
+  {% for appointment in appointments %}
+  <article class="appointment-card">
+    <div class="appointment-heading"><div><p class="eyebrow">{{ appointment.start_at.strftime('%d.%m.%Y в %H:%M') }}</p><h3>{{ appointment.auto_service.name }}</h3></div><span class="status-pill status-{{ appointment.status }}">{{ status_labels[appointment.status] }}</span></div>
+    <p>{{ appointment.offer.service.name }} · {{ "%.0f"|format(appointment.offer.price) }} ₽</p><p class="appointment-address">{{ appointment.auto_service.city }}, {{ appointment.auto_service.address }}</p>
+    <div class="appointment-actions">
+      {% if appointment.status in ['pending', 'confirmed'] %}<form method="post" action="{{ url_for('account.cancel_appointment', appointment_id=appointment.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-outline" type="submit">Отменить запись</button></form>{% endif %}
+      <a class="text-link" href="{{ url_for('booking.create', offer_id=appointment.service_offer_id) }}">Записаться ещё раз</a>
+    </div>
+    {% if appointment.status == 'completed' %}
+    <div class="review-panel"><h4>{{ 'Ваш отзыв' if appointment.review else 'Оцените обслуживание' }}</h4>
+      <form method="post" action="{{ url_for('account.save_review', appointment_id=appointment.id) }}" class="review-form">{{ review_form.hidden_tag() }}
+        <label><span>Оценка</span><select name="rating" required><option value="">Выберите</option>{% for rating in range(5, 0, -1) %}<option value="{{ rating }}" {% if appointment.review and appointment.review.rating == rating %}selected{% endif %}>{{ rating }} из 5</option>{% endfor %}</select></label>
+        <label class="review-comment"><span>Комментарий</span><textarea name="comment" rows="2" maxlength="2000">{{ appointment.review.comment if appointment.review else '' }}</textarea></label>
+        <button class="button button-small" type="submit">Сохранить отзыв</button>
+      </form>
+      {% if appointment.review %}<form method="post" action="{{ url_for('account.delete_review', appointment_id=appointment.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-link" type="submit">Удалить отзыв</button></form>{% endif %}
+    </div>{% endif %}
+  </article>
+  {% else %}<div class="empty-state"><div class="empty-symbol">✓</div><div><h3>Записей пока нет</h3><p>Выберите автосервис в каталоге, чтобы запланировать обслуживание.</p><a class="text-link" href="{{ url_for('main.catalog') }}">Открыть каталог</a></div></div>{% endfor %}
+</div>
+<aside class="account-aside"><h2>Профиль</h2><p><strong>{{ current_user.full_name }}</strong></p><p>{{ current_user.email }}</p><p>{{ current_user.phone or 'Телефон не указан' }}</p><a class="button button-small" href="{{ url_for('account.profile') }}">Редактировать</a>
+  <div class="notification-preview"><div class="account-section-heading"><h3>Уведомления</h3><a href="{{ url_for('account.notifications') }}">Все</a></div>{% for item in notifications %}<div class="notification-row {% if not item.is_read %}is-unread{% endif %}"><strong>{{ item.title }}</strong><p>{{ item.body }}</p></div>{% else %}<p class="muted-copy">Новых уведомлений пока нет.</p>{% endfor %}</div>
+</aside></div></section>
+{% endblock %}

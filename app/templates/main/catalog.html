@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Автосервисы — АвтоТайм42{% endblock %}
+{% block head %}{% if map_api_key %}<script src="https://api-maps.yandex.ru/2.1/?apikey={{ map_api_key|urlencode }}&lang=ru_RU" defer></script>{% endif %}{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><p class="eyebrow">Выберите сервис для своего автомобиля</p><h1>Каталог автосервисов</h1><p>Сравните расположение, рейтинг, услуги и цены.</p></div></section>
+<section class="section catalog-section"><div class="container">
+  <form class="catalog-filters" method="get" action="{{ url_for('main.catalog') }}">
+    <label class="filter-field"><span>Название автосервиса</span><input type="search" name="q" value="{{ search }}" placeholder="Например, АвтоМастер" autocomplete="off"></label>
+    <label class="filter-field"><span>Город или адрес</span><input type="search" name="city" value="{{ city }}" placeholder="Город или улица" autocomplete="address-level2"></label>
+    <label class="filter-field"><span>Услуга</span><select name="service"><option value="">Все услуги</option>{% for service in services %}<option value="{{ service.id }}" {% if selected_service == service.id|string %}selected{% endif %}>{{ service.name }}</option>{% endfor %}</select></label>
+    <button class="button" type="submit">Найти</button>
+    {% if search or city or selected_service %}<a class="filter-reset" href="{{ url_for('main.catalog') }}">Сбросить</a>{% endif %}
+  </form>
+  <div class="catalog-layout">
+    <div class="catalog-results">
+      <div class="results-heading"><h2>Автосервисы</h2><span>{{ auto_services|length }} найдено</span></div>
+      {% for auto_service in auto_services %}
+      <article class="garage-card" id="service-{{ auto_service.id }}">
+        <div class="garage-photo">
+          {% if auto_service.photo_url %}<img src="{{ auto_service.photo_url }}" alt="Автосервис {{ auto_service.name }}" loading="lazy">{% else %}<span aria-hidden="true">AT</span>{% endif %}
+        </div>
+        <div class="garage-info">
+          <div class="garage-title-row"><h3>{{ auto_service.name }}</h3>{% if auto_service.rating > 0 %}<span class="garage-rating" aria-label="Рейтинг {{ auto_service.rating }} из 5">★ {{ '%.1f'|format(auto_service.rating) }}</span>{% else %}<span class="garage-rating">Новый сервис</span>{% endif %}</div>
+          <p class="garage-location">{{ auto_service.city }}, {{ auto_service.address }}</p>
+          {% if auto_service.description %}<p class="garage-description">{{ auto_service.description }}</p>{% endif %}
+          {% if auto_service.phone %}<a class="garage-phone" href="tel:{{ auto_service.phone }}">{{ auto_service.phone }}</a>{% endif %}
+          <div class="garage-offers"><strong>Услуги и цены</strong>
+            {% set available_offers = auto_service.offers|selectattr('is_available')|list %}
+            {% if available_offers %}<ul>{% for offer in available_offers[:3] %}<li><span>{{ offer.service.name }}</span><span>от {{ '%.0f'|format(offer.price) }} в‚Ѕ</span></li>{% endfor %}</ul>{% else %}<p>РРЅС„РѕСЂРјР°С†РёСЏ об услугах скоро появится.</p>{% endif %}
+          </div>
+          {% if reviews_by_service[auto_service.id] %}<div class="garage-reviews"><strong>Отзывы</strong>{% for review, reviewer_name in reviews_by_service[auto_service.id] %}<p><span class="review-stars">★ {{ review.rating }}/5</span> {{ review.comment or 'Клиент оценил обслуживание без комментария.' }} <small>— {{ reviewer_name }}</small></p>{% endfor %}</div>{% endif %}
+          <div class="garage-actions">{% if available_offers %}<a class="button button-small" href="{{ url_for('booking.create', offer_id=available_offers[0].id) }}">Записаться онлайн</a>{% else %}<span class="button button-small button-disabled" aria-disabled="true">Нет услуг для записи</span>{% endif %}<a class="text-link" href="#map">На карте</a></div>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state catalog-empty"><div class="empty-symbol">⌕</div><div><h3>Автосервисы не найдены</h3><p>Попробуйте изменить запрос или сбросить фильтры.</p></div></div>
+      {% endfor %}
+    </div>
+    <aside class="catalog-map-wrap" id="map"><div class="map-heading"><h2>Карта</h2><span>{{ map_points|length }} на карте</span></div>
+      {% if map_api_key %}<div class="catalog-map" id="yandex-map" data-points="{{ map_points|tojson|forceescape }}" aria-label="Карта автосервисов"></div>
+      {% else %}<div class="map-placeholder map-missing-key"><span class="map-pin">⌖</span><strong>Карта появится после настройки ключа</strong><small>Добавьте YANDEX_MAPS_API_KEY в файл .env</small></div>{% endif %}
+      {% if map_api_key and not map_points %}<p class="map-caption">У найденных автосервисов пока не указаны координаты.</p>{% endif %}
+    </aside>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}{% if map_api_key %}<script src="{{ url_for('static', filename='js/catalog-map.js') }}" defer></script>{% endif %}{% endblock %}
+

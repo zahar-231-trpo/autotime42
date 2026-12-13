@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вход — АвтоТайм42{% endblock %}
+{% block content %}
+<section class="auth-section"><div class="auth-card"><p class="eyebrow">Рады видеть вас</p><h1>Вход в аккаунт</h1><p class="auth-intro">Войдите по имени пользователя или электронной почте.</p>
+  <form method="post" class="form-stack">{{ form.hidden_tag() }}
+    <label>{{ form.identifier.label }}{{ form.identifier(autocomplete="username", placeholder="Имя пользователя или почта") }}{% for error in form.identifier.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+    <label>{{ form.password.label }}{{ form.password(autocomplete="current-password", placeholder="Пароль") }}{% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+    <label class="checkbox-label">{{ form.remember() }} {{ form.remember.label.text }}</label>
+    <button class="button" type="submit">Войти</button>
+  </form>
+  <p class="auth-switch">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
+</div></section>
+{% endblock %}
