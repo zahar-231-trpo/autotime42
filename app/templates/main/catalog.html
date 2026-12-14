@@ -26,7 +26,7 @@
           {% if auto_service.phone %}<a class="garage-phone" href="tel:{{ auto_service.phone }}">{{ auto_service.phone }}</a>{% endif %}
           <div class="garage-offers"><strong>Услуги и цены</strong>
             {% set available_offers = auto_service.offers|selectattr('is_available')|list %}
-            {% if available_offers %}<ul>{% for offer in available_offers[:3] %}<li><span>{{ offer.service.name }}</span><span>от {{ '%.0f'|format(offer.price) }} в‚Ѕ</span></li>{% endfor %}</ul>{% else %}<p>РРЅС„РѕСЂРјР°С†РёСЏ об услугах скоро появится.</p>{% endif %}
+            {% if available_offers %}<ul>{% for offer in available_offers[:3] %}<li><span>{{ offer.service.name }}</span><span>от {{ '%.0f'|format(offer.price) }} ₽</span></li>{% endfor %}</ul>{% else %}<p>Информация об услугах скоро появится.</p>{% endif %}
           </div>
           {% if reviews_by_service[auto_service.id] %}<div class="garage-reviews"><strong>Отзывы</strong>{% for review, reviewer_name in reviews_by_service[auto_service.id] %}<p><span class="review-stars">★ {{ review.rating }}/5</span> {{ review.comment or 'Клиент оценил обслуживание без комментария.' }} <small>— {{ reviewer_name }}</small></p>{% endfor %}</div>{% endif %}
           <div class="garage-actions">{% if available_offers %}<a class="button button-small" href="{{ url_for('booking.create', offer_id=available_offers[0].id) }}">Записаться онлайн</a>{% else %}<span class="button button-small button-disabled" aria-disabled="true">Нет услуг для записи</span>{% endif %}<a class="text-link" href="#map">На карте</a></div>

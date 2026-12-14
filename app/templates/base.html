@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2b233">
   <title>{% block title %}АвтоТайм42 — запись в автосервис{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css', v='unified-cards-1') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{{ 'home-page' if request.endpoint == 'main.index' else 'inner-page' }}">
   <header class="topbar">
     <a class="brand" href="{{ url_for('main.index') }}" aria-label="АвтоТайм42 — главная">
       <span class="brand-mark">AT</span><span>АвтоТайм<span class="brand-number">42</span></span>
